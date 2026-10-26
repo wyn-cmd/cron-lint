@@ -300,7 +300,8 @@ def collect_targets(paths):
                 entries = sorted(os.listdir(path))
             except OSError:
                 continue
-            for name in entries:
+            # Sort the entries to ensure predictable order
+            for name in sorted(entries):
                 full = os.path.join(path, name)
                 if os.path.isfile(full):
                     targets.append(full)
