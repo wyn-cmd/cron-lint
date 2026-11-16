@@ -303,7 +303,8 @@ def collect_targets(paths):
             # Sort the entries to ensure predictable order
             for name in sorted(entries):
                 full = os.path.join(path, name)
-                if os.path.isfile(full):
+                # skip hidden files and non-files
+                if os.path.isfile(full) and not name.startswith('.'):
                     targets.append(full)
         else:
             targets.append(path)
