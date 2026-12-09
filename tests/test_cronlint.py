@@ -149,6 +149,14 @@ class LintTests(unittest.TestCase):
         findings = self.lint("0 4 * * * /usr/local/bin/a.sh\n")
         self.assertIn("no-redirect", codes(findings, "info"))
 
+    def test_macro_missing_command_is_flagged(self):
+        findings = self.lint("@daily\n")
+        self.assertIn("missing-command", codes(findings, "error"))
+
+    def test_missing_value_before_slash_is_flagged(self):
+        findings = self.lint("/5 * * * * /bin/true\n")
+        self.assertIn("bad-field", codes(findings, "error"))
+
 
 class CliTests(unittest.TestCase):
     def run_cli(self, argv):

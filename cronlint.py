@@ -67,11 +67,15 @@ def expand_token(token, name, low, high, names):
     body = token
     if "/" in token:
         body, _, step_text = token.partition("/")
+        if body == "":
+            return set(), True, ["%s field: missing value or range before '/' in token %r" % (name, token)]
         if not INT_RE.match(step_text):
             return set(), True, ["%s field: step %r is not a number" % (name, step_text)]
         step = int(step_text)
         if step == 0:
             return set(), True, ["%s field: a step of 0 makes the job never run" % name]
+        if step < 0:
+            return set(), True, ["%s field: step %r must be a positive integer greater than zero" % (name, step_text)]
 
     def value_of(text):
         lowered = text.lower()
@@ -201,10 +205,15 @@ def analyze_line(line, line_no, system_format, findings):
     if not stripped or stripped.startswith("#"):
         return None
     if stripped.startswith("@"):
-        macro = stripped.split()[0].lower()
+        parts = stripped.split()
+        macro = parts[0].lower()
         if macro not in MACROS:
             findings.append(Finding("error", "unknown-macro", line_no,
                                     "%s is not a cron macro, the valid ones are %s" % (macro, ", ".join(sorted(MACROS)))))
+            return None
+        if len(parts) < 2:
+            findings.append(Finding("error", "missing-command", line_no,
+                                    "macro %s is missing a command" % macro))
         return None
 
     if "=" in stripped:
