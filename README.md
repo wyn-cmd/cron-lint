@@ -69,3 +69,5 @@ cron-lint is a static checker. It does not run jobs, does not read the cron daem
 MIT, see LICENSE.
 
 This utility operates locally with standard configuration and zero external dependencies beyond standard library components.
+
+This utility operates locally with standard configuration and zero external dependencies beyond standard library components.
