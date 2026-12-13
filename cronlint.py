@@ -78,6 +78,9 @@ def expand_token(token, name, low, high, names):
             return set(), True, ["%s field: step %r must be a positive integer greater than zero" % (name, step_text)]
 
     def value_of(text):
+        # cron only accepts ASCII digits and English field names
+        if not isinstance(text, str) or not text or not text.isascii():
+            return None
         lowered = text.lower()
         if lowered in names:
             return names[lowered]
