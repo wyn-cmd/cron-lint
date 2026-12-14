@@ -281,8 +281,18 @@ def lint_text(text, path="<stdin>"):
     findings = []
     system_format = is_system_crontab(path)
     schedules = {}
+    env_vars = {}
     lines = text.splitlines()
     for offset, line in enumerate(lines, start=1):
+        if "=" in line and not line.strip().startswith("#"):
+            parts = line.strip().split("=", 1)
+            if ENV_RE.match(parts[0]):
+                name = parts[0]
+                if name in env_vars:
+                    findings.append(Finding("info", "duplicate-env", offset,
+                                            "environment variable %r was already defined on line %d" % (name, env_vars[name])))
+                env_vars[name] = offset
+
         key = analyze_line(line, offset, system_format, findings)
         if key is None:
             continue
